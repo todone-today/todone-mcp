@@ -1,0 +1,17 @@
+{
+  "name": "todone",
+  "owner": {
+    "name": "todone",
+    "url": "https://todone.today"
+  },
+  "metadata": {
+    "description": "Your todone lists, tasks, calendar, goals and rewards in Claude, end-to-end encrypted."
+  },
+  "plugins": [
+    {
+      "name": "todone",
+      "source": "./claude-plugin",
+      "description": "Read and change your todone lists, tasks, calendar, goals and rewards by asking Claude. Your lists stay end-to-end encrypted."
+    }
+  ]
+}

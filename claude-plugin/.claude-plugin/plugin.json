@@ -1,0 +1,23 @@
+{
+  "name": "todone",
+  "displayName": "todone",
+  "version": "0.1.0",
+  "description": "Read and change your todone lists, tasks, calendar, goals and rewards by asking Claude. Runs on your computer, so your lists stay end-to-end encrypted.",
+  "author": { "name": "todone", "url": "https://todone.today" },
+  "homepage": "https://todone.today",
+  "repository": "https://github.com/todone-today/todone-mcp",
+  "license": "GPL-3.0-only",
+  "keywords": ["todo", "tasks", "lists", "calendar", "goals", "productivity"],
+  "privacyPolicyUrl": "https://todone.today/privacy",
+  "termsOfServiceUrl": "https://todone.today/terms",
+  "supportUrl": "https://github.com/todone-today/todone-mcp/issues",
+  "userConfig": {
+    "connection_code": {
+      "type": "string",
+      "title": "todone connection code",
+      "description": "From todone: Account → Connect an AI → Make a connection → Other apps. Starts with tdn_.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

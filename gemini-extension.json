@@ -1,0 +1,20 @@
+{
+  "name": "todone",
+  "version": "0.1.0",
+  "description": "Your todone lists, tasks, calendar, goals and rewards in Gemini CLI. Runs on your computer, so your lists stay end-to-end encrypted.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "todone": {
+      "command": "npx",
+      "args": ["-y", "todone-mcp@0.1.0"]
+    }
+  },
+  "settings": [
+    {
+      "name": "Connection code",
+      "description": "From todone: Account → Connect an AI → Make a connection → Other apps. Starts with tdn_.",
+      "envVar": "TODONE_CONNECT",
+      "sensitive": true
+    }
+  ]
+}
