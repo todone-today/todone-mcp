@@ -23,10 +23,15 @@ const ok = (x: unknown) => ({ content: [{ type: "text" as const, text: typeof x 
 const fail = (e: unknown) => ({ isError: true, content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }] });
 
 // A list by id or by name (any case).
-function pick(lists: List[], ref: string) {
+function pick(lists: List[], ref: string, acc?: Account, w = "personal") {
   const l = lists.find((x) => x.id === ref) ?? lists.filter((x) => x.name.toLowerCase() === ref.trim().toLowerCase())[0];
-  if (!l) throw new Error(`No list "${ref}". Lists: ${lists.filter((x) => !x.kind).map((x) => x.name).join(", ")}`);
-  return l;
+  if (l) return l;
+  const n = acc?.locked(w).lists ?? 0;
+  const names = lists.filter((x) => !x.kind).map((x) => x.name).join(", ") || "none";
+  throw new Error(
+    `No readable list "${ref}". Readable lists: ${names}.` +
+      (n ? ` ${n} more ${n === 1 ? "is" : "are"} end-to-end encrypted, which AI apps can't read: the person can make ${n === 1 ? "it" : "them"} readable in todone: Account → Privacy (${acc!.privacy}).` : ""),
+  );
 }
 const isGoalList = (l: List) => l.kind === "goals";
 const items = (lists: List[]) => (lists.find(isGoalList)?.tasks ?? []) as unknown as GoalItem[];
@@ -53,9 +58,15 @@ export function register(server: McpServer, acc: Account) {
       },
     );
 
-  // Changes the goals-and-rewards list (made the first time, always encrypted).
+  // Changes the goals-and-rewards list (made readable the first time: this connector can't encrypt).
+  // Goals and rewards, unless they're encrypted (then the AI is told how the person can open them up).
+  const goalItems = (w: string | undefined, lists: List[]) => {
+    if (acc.locked(w).goals) throw acc.sealed("Goals and rewards are", true);
+    return items(lists);
+  };
   async function changeGoals(w: string, f: (xs: GoalItem[], lists: List[]) => GoalItem[]) {
     const lists = await acc.lists(w);
+    goalItems(w, lists);
     const g = lists.find(isGoalList);
     if (!g) return acc.create(w, { id: uid() + uid(), name: "Goals", tasks: f([], lists), kind: "goals" });
     return acc.change(w, g.id, (l) => ({ ...l, tasks: f(l.tasks as unknown as GoalItem[], lists) as unknown as Task[] }));
@@ -74,16 +85,21 @@ export function register(server: McpServer, acc: Account) {
 
   tool(
     "get_lists",
-    "All lists in a workspace with how many tasks are open and done. Brainstorm holds loose ideas.",
+    "The readable lists in a workspace with how many tasks are open and done (Brainstorm holds loose ideas), and how many are encrypted (AI apps can't read those).",
     { workspace: ws },
-    async ({ workspace }) =>
-      (await acc.lists(workspace)).filter((l) => !l.kind || l.kind === "ideas").map((l) => ({
+    async ({ workspace }) => {
+      const lists = (await acc.lists(workspace)).filter((l) => !l.kind || l.kind === "ideas").map((l) => ({
         id: l.id,
         name: l.kind === "ideas" ? "Brainstorm" : l.name,
         open: l.tasks.filter((t) => !t.done).length,
         done: l.tasks.filter((t) => t.done).length,
-        encrypted: !l.plain,
-      })),
+      }));
+      const lock = acc.locked(workspace);
+      const hidden = [lock.lists && `${lock.lists} list${lock.lists === 1 ? "" : "s"}`, lock.ideas && "Brainstorm", lock.goals && "goals and rewards"].filter(Boolean);
+      return hidden.length
+        ? { lists, encrypted: `${hidden.join(", ")}: end-to-end encrypted, so AI apps can't read them. If the person wants you to use them, they can make them readable in todone: Account → Privacy (${acc.privacy}).` }
+        : { lists };
+    },
     false,
   );
 
@@ -92,19 +108,19 @@ export function register(server: McpServer, acc: Account) {
     "One list's tasks with their ids, dates, repeats, steps and notes.",
     { list: z.string().describe("List id or name"), include_done: z.boolean().optional().describe("Default true"), workspace: ws },
     async ({ list, include_done, workspace }) => {
-      const l = pick(await acc.lists(workspace), list);
+      const l = pick(await acc.lists(workspace), list, acc, workspace);
       const tasks = include_done === false ? l.tasks.filter((t) => !t.done) : l.tasks;
-      return { id: l.id, name: l.name, encrypted: !l.plain, tasks: tasks.map(show) };
+      return { id: l.id, name: l.name, tasks: tasks.map(show) };
     },
     false,
   );
 
   tool(
     "create_list",
-    "Makes a new list, optionally with tasks. Lists are end-to-end encrypted unless encrypted is false.",
-    { name: z.string().min(1).max(60), tasks: z.array(taskIn).max(500).optional(), encrypted: z.boolean().optional(), workspace: ws },
-    async ({ name, tasks, encrypted, workspace }) => {
-      const l = await acc.create(workspace ?? "personal", { id: uid() + uid(), name: name.trim(), tasks: (tasks ?? []).map((t) => newTask(t)), plain: encrypted === false });
+    "Makes a new list, optionally with tasks. It's readable (not end-to-end encrypted), so AI apps can use it; the person can encrypt it in todone: Account → Privacy.",
+    { name: z.string().min(1).max(60), tasks: z.array(taskIn).max(500).optional(), workspace: ws },
+    async ({ name, tasks, workspace }) => {
+      const l = await acc.create(workspace ?? "personal", { id: uid() + uid(), name: name.trim(), tasks: (tasks ?? []).map((t) => newTask(t)) });
       return { id: l.id, name: l.name, tasks: l.tasks.length };
     },
   );
@@ -114,7 +130,7 @@ export function register(server: McpServer, acc: Account) {
     "Renames a list.",
     { list: z.string(), name: z.string().min(1).max(60), workspace: ws },
     async ({ list, name, workspace }) => {
-      const l = pick(await acc.lists(workspace), list);
+      const l = pick(await acc.lists(workspace), list, acc, workspace);
       await acc.change(workspace ?? "personal", l.id, (x) => ({ ...x, name: name.trim() }));
       return `Renamed "${l.name}" to "${name.trim()}".`;
     },
@@ -127,21 +143,10 @@ export function register(server: McpServer, acc: Account) {
     async ({ list, workspace }) => {
       const w = workspace ?? "personal";
       const lists = await acc.lists(w);
-      const l = pick(lists.filter((x) => !x.kind), list);
+      const l = pick(lists.filter((x) => !x.kind), list, acc, w);
       if (l.tasks.length) await toBin(w, lists, l.tasks, l);
       await acc.change(w, l.id, () => null);
       return `Deleted "${l.name}". Its ${l.tasks.length} tasks are in the Bin for 7 days.`;
-    },
-  );
-
-  tool(
-    "set_list_encryption",
-    "Turns a list's end-to-end encryption on or off. Off makes it readable by todone's servers (needed for calendar feeds and some integrations). Ask the person first.",
-    { list: z.string(), encrypted: z.boolean(), workspace: ws },
-    async ({ list, encrypted, workspace }) => {
-      const l = pick((await acc.lists(workspace)).filter((x) => !x.kind), list);
-      await acc.change(workspace ?? "personal", l.id, (x) => ({ ...x, plain: !encrypted }));
-      return `"${l.name}" is ${encrypted ? "end-to-end encrypted" : "no longer encrypted"} now.`;
     },
   );
 
@@ -152,7 +157,8 @@ export function register(server: McpServer, acc: Account) {
     { list: z.string(), tasks: z.array(taskIn).min(1).max(200), workspace: ws },
     async ({ list, tasks, workspace }) => {
       const lists = await acc.lists(workspace);
-      const l = list.toLowerCase() === "brainstorm" ? lists.find((x) => x.kind === "ideas") : pick(lists.filter((x) => !x.kind), list);
+      const l = list.toLowerCase() === "brainstorm" ? lists.find((x) => x.kind === "ideas") : pick(lists.filter((x) => !x.kind), list, acc, workspace);
+      if (!l && acc.locked(workspace).ideas) throw acc.sealed("Brainstorm is");
       if (!l) throw new Error("There's no Brainstorm yet. Open todone once to make it.");
       const made = tasks.map((t) => newTask(t));
       await acc.change(workspace ?? "personal", l.id, (x) => ({ ...x, tasks: [...x.tasks, ...made] }));
@@ -218,6 +224,7 @@ export function register(server: McpServer, acc: Account) {
   );
 
   async function toBin(w: string, lists: List[], tasks: Task[], from: List) {
+    if (acc.locked(w).bin) throw acc.sealed("Deleting puts tasks in the Bin, and the Bin is");
     const bin = lists.find((l) => l.kind === "bin");
     const entries = tasks.map((t) => binEntry(t, from));
     if (bin) await acc.change(w, bin.id, (l) => ({ ...l, tasks: [...entries, ...freshBin(l.tasks)] }));
@@ -279,7 +286,7 @@ export function register(server: McpServer, acc: Account) {
     { workspace: ws },
     async ({ workspace }) => {
       const lists = await acc.lists(workspace);
-      const xs = items(lists);
+      const xs = goalItems(workspace, lists);
       const tasks = allTasks(lists);
       return xs
         .filter((i): i is Goal => i.t === "goal")
@@ -377,17 +384,17 @@ export function register(server: McpServer, acc: Account) {
   );
 
   // ── Rewards ──
-  const points = (lists: List[]) => balance(reconcile(items(lists), allTasks(lists), todayISO(), me()), me());
+  const points = (w: string | undefined, lists: List[]) => balance(reconcile(goalItems(w, lists), allTasks(lists), todayISO(), me()), me());
   tool(
     "get_rewards",
     "Rewards the person set for themselves, what each costs in karma points, and how many points they have to spend.",
     { workspace: ws },
     async ({ workspace }) => {
       const lists = await acc.lists(workspace);
-      const have = points(lists);
+      const have = points(workspace, lists);
       return {
         points: have,
-        rewards: items(lists)
+        rewards: goalItems(workspace, lists)
           .filter((i): i is Reward => i.t === "reward")
           .map((r) => ({ id: r.id, title: r.title, cost: r.cost, affordable: have >= r.cost })),
       };

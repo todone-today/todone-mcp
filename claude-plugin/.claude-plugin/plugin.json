@@ -1,8 +1,8 @@
 {
   "name": "todone",
   "displayName": "todone",
-  "version": "0.1.0",
-  "description": "Read and change your todone lists, tasks, calendar, goals and rewards by asking Claude. Runs on your computer, so your lists stay end-to-end encrypted.",
+  "version": "0.2.0",
+  "description": "Read and change your todone lists, tasks, calendar, goals and rewards by asking Claude. Sees only the lists you make readable.",
   "author": { "name": "todone", "url": "https://todone.today" },
   "homepage": "https://todone.today",
   "repository": "https://github.com/todone-today/todone-mcp",

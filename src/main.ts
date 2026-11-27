@@ -11,16 +11,16 @@ if (!code) {
   process.exit(1);
 }
 const acc = new Account((process.env.TODONE_URL ?? "https://app.todone.today").replace(/\/$/, ""), parseCode(code));
-await acc.unlock().catch((e: Error) => {
+await acc.start().catch((e: Error) => {
   console.error(`todone: ${e.message}`);
   process.exit(1);
 });
 
 const server = new McpServer(
-  { name: "todone", version: "0.1.0" },
+  { name: "todone", version: "0.2.0" },
   {
     instructions:
-      "todone is the person's to-do app: lists of tasks (with steps, dates, repeats), a Brainstorm for loose ideas, goals, and rewards bought with karma points earned by finishing tasks. Read before changing (get_lists, get_list, search), use the ids it returns, and ask before deleting.",
+      "todone is the person's to-do app: lists of tasks (with steps, dates, repeats), a Brainstorm for loose ideas, goals, and rewards bought with karma points earned by finishing tasks. Read before changing (get_lists, get_list, search), use the ids it returns, and ask before deleting. You see only lists the person made readable; encrypted ones stay private. When something they ask about is encrypted, say so and point them to todone: Account → Privacy, where they can make it readable.",
   },
 );
 register(server, acc);

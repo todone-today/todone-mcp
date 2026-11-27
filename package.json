@@ -1,6 +1,6 @@
 {
   "name": "todone-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect Claude, Cursor or any MCP app to your todone lists, goals, calendar and rewards. Runs on your computer, so your lists stay end-to-end encrypted.",
   "license": "GPL-3.0-only",
   "type": "module",

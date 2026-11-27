@@ -2,7 +2,7 @@
   "mcpServers": {
     "todone": {
       "command": "npx",
-      "args": ["-y", "todone-mcp@0.1.0"],
+      "args": ["-y", "todone-mcp@0.2.0"],
       "env": {
         "TODONE_CONNECT": "${user_config.connection_code}"
       }

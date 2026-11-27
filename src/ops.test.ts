@@ -59,6 +59,7 @@ test("the Bin keeps a week", () => {
 
 test("connection code: token and secret, anything else refused", () => {
   const code = `tdn_${"a".repeat(43)}.${"b".repeat(43)}`;
-  assert.deepEqual(parseCode(` ${code} `), { token: `tdn_${"a".repeat(43)}`, secret: "b".repeat(43) });
+  assert.deepEqual(parseCode(` ${code} `), { token: `tdn_${"a".repeat(43)}` }); // 0.1 codes: the secret is ignored
+  assert.deepEqual(parseCode(`tdn_${"a".repeat(43)}`), { token: `tdn_${"a".repeat(43)}` });
   assert.throws(() => parseCode("tdn_short.x"));
 });

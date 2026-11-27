@@ -5,18 +5,19 @@ Connect Claude, Gemini CLI, Cursor or any app that speaks MCP (Model Context Pro
 week?", "move the dentist to Friday", "log a run", "can I afford movie night?". The AI reads and changes your lists,
 tasks, calendar, goals and rewards itself.
 
-**Your lists stay end-to-end encrypted.** This connector runs on your computer. It unlocks your lists there, the same
-way the todone app does in your browser. todone's servers only ever see them encrypted.
+**You choose what it sees.** Your lists are end-to-end encrypted, and AI apps can't read encrypted lists. In todone,
+Account → Privacy, make readable the lists (and goals, Brainstorm, Bin) you want your AI to use. Everything else
+stays private.
 
 ## Set it up
 
-1. In todone, open **Account → Connect an AI**, name the connection and enter your password. You get a connection
-   code (starts with `tdn_`). It's shown once; keep it like a password.
+1. In todone, open **Account → Connect an AI** and pick your app. Copy what it shows; your connection code starts
+   with `tdn_`. Keep it like a password.
 2. Add todone to your AI app:
 
 | App | How |
 | --- | --- |
-| Claude Code | `/plugin install todone --marketplace todone-today/todone-mcp`, then paste the code when asked. Or: `claude mcp add todone --env TODONE_CONNECT=tdn_… -- npx -y todone-mcp@0.1.0` |
+| Claude Code | `/plugin install todone --marketplace todone-today/todone-mcp`, then paste the code when asked. Or: `claude mcp add todone --env TODONE_CONNECT=tdn_… -- npx -y todone-mcp@0.2.0` |
 | Claude Desktop | Settings → Developer → Edit Config, add the block below, restart Claude. |
 | Gemini CLI | `gemini extensions install https://github.com/todone-today/todone-mcp`, then paste the code when asked. |
 | Cursor and others | Add the block below to the app's MCP settings (Cursor: `~/.cursor/mcp.json`). |
@@ -26,7 +27,7 @@ way the todone app does in your browser. todone's servers only ever see them enc
   "mcpServers": {
     "todone": {
       "command": "npx",
-      "args": ["-y", "todone-mcp@0.1.0"],
+      "args": ["-y", "todone-mcp@0.2.0"],
       "env": { "TODONE_CONNECT": "tdn_…" }
     }
   }
@@ -37,7 +38,7 @@ Needs Node.js 20 or newer. Remove a connection any time in todone's Account; its
 
 ## What it can do
 
-- **Lists**: see, create, rename, delete (tasks go to the Bin for 7 days), switch end-to-end encryption off or on.
+- **Lists**: see, create, rename, delete (tasks go to the Bin for 7 days). Lists it makes are readable.
 - **Tasks**: add (with dates, repeats, effort, steps, notes), change, tick off (repeats roll forward), move, delete
   to the Bin, search.
 - **Calendar**: what's on between two days; put a task on a day or take it off.
@@ -48,10 +49,10 @@ Needs Node.js 20 or newer. Remove a connection any time in todone's Account; its
 ## What it sends, and where
 
 - It talks only to `https://app.todone.today/api` (or `TODONE_URL` if you set one), with your connection's token.
-- It sends your lists encrypted with your key. It decrypts them in memory on your computer to answer your AI app,
-  which then sees what it asked for. Whatever your AI app does with that is up to that app and its provider.
-- The connection can only read and save lists and fetch the keys to open them. It can't change your password,
-  billing, sharing or other connections.
+- It reads and saves only readable lists. It has no key to open encrypted ones. What it reads goes to your AI app;
+  what that app does with it is up to the app and its provider.
+- The connection can only read and save lists. It can't change your password, billing, sharing, privacy or other
+  connections.
 - It stores nothing on disk. `npx` downloads the published `todone-mcp` package from npm when it starts.
 
 ## Settings
@@ -71,7 +72,7 @@ npm run build     # dist/todone-mcp.js, one file
 TODONE_CONNECT=tdn_… TODONE_URL=http://localhost:3010 node dist/todone-mcp.js
 ```
 
-Source: `src/main.ts` (the MCP server), `src/tools.ts` (the tools), `src/account.ts` (sign-in, keys, encryption),
+Source: `src/main.ts` (the MCP server), `src/tools.ts` (the tools), `src/account.ts` (sign-in, reading and saving lists),
 `src/ops.ts` (task changes). The Claude plugin is in `claude-plugin/`; the Gemini CLI extension is
 `gemini-extension.json` with `GEMINI.md`.
 
