@@ -1,6 +1,6 @@
 # todone for AI apps
 
-Connect Claude, ChatGPT, Gemini CLI, Cursor or any app that speaks MCP (Model Context Protocol) to your
+Connect Claude, Codex, Gemini CLI, Cursor or any app that speaks MCP (Model Context Protocol) to your
 [todone](https://todone.today) lists. Then ask in your own words: "add milk to Groceries", "what's on my plate this
 week?", "move the dentist to Friday", "log a run", "can I afford movie night?". The AI reads and changes your lists,
 tasks, calendar, goals and rewards itself.
@@ -19,7 +19,7 @@ stays private.
 | --- | --- |
 | Claude Code | `/plugin install todone --marketplace todone-today/todone-mcp`, then paste the code when asked. Or: `claude mcp add todone --env TODONE_CONNECT=tdn_… -- npx -y todone-mcp@0.2.0` |
 | Claude Desktop | Download [todone.mcpb](https://github.com/todone-today/todone-mcp/releases/latest/download/todone.mcpb), open it, paste your code when Claude asks. Or add the block below in Settings → Developer → Edit Config. |
-| ChatGPT (desktop app) | Copy the Terminal command from todone's **Connect an AI → ChatGPT** (your code is inside), paste it in Terminal, then quit and reopen ChatGPT. It adds todone to `~/.codex/config.toml` with the full path to `npx`, because ChatGPT starts it without your shell's `PATH`. Or fill in ChatGPT's custom MCP form with the block below, adding `PATH` set to the folder `which npx` prints. |
+| Codex (app or CLI) | Copy the Terminal command from todone's **Connect an AI → Codex** (your code is inside), paste it in Terminal, then quit and reopen Codex. It adds todone to `~/.codex/config.toml` with the full path to `npx`, because Codex starts it without your shell's `PATH`. Or fill in Codex's custom MCP form with the block below, adding `PATH` set to the folder `which npx` prints. |
 | Gemini CLI | `gemini extensions install https://github.com/todone-today/todone-mcp`, then paste the code when asked. |
 | Cursor and others | Add the block below to the app's MCP settings (Cursor: `~/.cursor/mcp.json`). |
 
