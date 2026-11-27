@@ -18,7 +18,7 @@ stays private.
 | App | How |
 | --- | --- |
 | Claude Code | `/plugin install todone --marketplace todone-today/todone-mcp`, then paste the code when asked. Or: `claude mcp add todone --env TODONE_CONNECT=tdn_… -- npx -y todone-mcp@0.2.0` |
-| Claude Desktop | Settings → Developer → Edit Config, add the block below, restart Claude. |
+| Claude Desktop | Download [todone.mcpb](https://github.com/todone-today/todone-mcp/releases/latest/download/todone.mcpb), open it, paste your code when Claude asks. Or add the block below in Settings → Developer → Edit Config. |
 | Gemini CLI | `gemini extensions install https://github.com/todone-today/todone-mcp`, then paste the code when asked. |
 | Cursor and others | Add the block below to the app's MCP settings (Cursor: `~/.cursor/mcp.json`). |
 
@@ -69,6 +69,7 @@ npm install
 npm test          # unit tests
 npm run typecheck
 npm run build     # dist/todone-mcp.js, one file
+npm run bundle    # dist/todone.mcpb, the Claude Desktop install file
 TODONE_CONNECT=tdn_… TODONE_URL=http://localhost:3010 node dist/todone-mcp.js
 ```
 

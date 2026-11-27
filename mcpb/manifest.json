@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-latest.schema.json",
+  "manifest_version": "0.3",
+  "name": "todone",
+  "display_name": "todone",
+  "version": "0.2.0",
+  "description": "Ask Claude to add, tick off and plan your todone tasks, goals and rewards. Sees only the lists you make readable.",
+  "long_description": "Connects Claude to your todone lists, tasks, calendar, goals and rewards. Claude sees only what you make readable in todone (Account → Privacy); everything else stays end-to-end encrypted. Get your todone code in todone: Account → Connect an AI.",
+  "author": {
+    "name": "todone",
+    "url": "https://todone.today"
+  },
+  "homepage": "https://todone.today",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/todone-today/todone-mcp"
+  },
+  "support": "https://github.com/todone-today/todone-mcp/issues",
+  "icon": "icon.png",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "todo",
+    "tasks",
+    "lists",
+    "calendar",
+    "goals",
+    "productivity"
+  ],
+  "privacy_policies": [
+    "https://todone.today/privacy"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/todone-mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/todone-mcp.js"
+      ],
+      "env": {
+        "TODONE_CONNECT": "${user_config.todone_code}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "compatibility": {
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "user_config": {
+    "todone_code": {
+      "type": "string",
+      "title": "Your todone code",
+      "description": "In todone: Account → Connect an AI → Copy your code. It starts with tdn_.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
