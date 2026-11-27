@@ -11,8 +11,8 @@ stays private.
 
 ## Set it up
 
-1. In todone, open **Account → Connect an AI** and pick your app. Copy what it shows; your connection code starts
-   with `tdn_`. Keep it like a password.
+1. In todone, open **Account → Connect an AI** and pick your app. Copy what it shows; your todone code starts
+   with `tdn_`. The same code works in all your AI apps. Keep it like a password.
 2. Add todone to your AI app:
 
 | App | How |
@@ -34,7 +34,7 @@ stays private.
 }
 ```
 
-Needs Node.js 20 or newer. Remove a connection any time in todone's Account; its code stops working at once.
+Needs Node.js 20 or newer. If your code ever leaks, press **Make a new code** in todone's Account; the old one stops working at once.
 
 ## What it can do
 
@@ -48,11 +48,11 @@ Needs Node.js 20 or newer. Remove a connection any time in todone's Account; its
 
 ## What it sends, and where
 
-- It talks only to `https://app.todone.today/api` (or `TODONE_URL` if you set one), with your connection's token.
+- It talks only to `https://app.todone.today/api` (or `TODONE_URL` if you set one), with your todone code.
 - It reads and saves only readable lists. It has no key to open encrypted ones. What it reads goes to your AI app;
   what that app does with it is up to the app and its provider.
-- The connection can only read and save lists. It can't change your password, billing, sharing, privacy or other
-  connections.
+- The code can only read and save lists. It can't change your password, billing, sharing, privacy or the code
+  itself.
 - It stores nothing on disk. `npx` downloads the published `todone-mcp` package from npm when it starts.
 
 ## Settings
